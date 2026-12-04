@@ -160,7 +160,7 @@ receive the `PUT` and record the leg as *Ready for Reservation*. Fire the
 reservation yourself with:
 
 ```bash
-curl -X POST http://localhost:8001/api/reservations/REQ-1004/request-reservation
+curl -X POST http://localhost:8001/api/reservations/<candidate id>/request-reservation
 ```
 
 `POST /api/reset` wipes the local store and reseeds when you want a clean slate.

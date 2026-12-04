@@ -511,6 +511,21 @@
 							</div>
 						</fieldset>
 
+						<fieldset class="group">
+							<legend>Working hours</legend>
+							<div class="row">
+								<div class="field">
+									<label for="work_start_time">Work starts <span class="hint">optional</span></label>
+									<input id="work_start_time" name="work_start_time" type="text" placeholder="e.g. 8:00 AM" autocomplete="off" />
+								</div>
+								<div class="field">
+									<label for="work_end_time">Work ends <span class="hint">optional</span></label>
+									<input id="work_end_time" name="work_end_time" type="text" placeholder="e.g. 5:00 PM" autocomplete="off" />
+								</div>
+							</div>
+							<div class="help">Pick-up rides the shift starting then, drop-off the one ending then. 5:30 PM or 17:30.</div>
+						</fieldset>
+
 						<label class="field checkbox" for="priority">
 							<span class="checkbox-label">
 								Priority
@@ -681,6 +696,13 @@
 			return [c.requested_directions || "Drop-off"];
 		}
 
+		function to12h(value) {
+			const m = /^(\d{1,2}):(\d{2})$/.exec(value || "");
+			if (!m) return value || "?";
+			const h = Number(m[1]);
+			return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+		}
+
 		function renderCandidate(c) {
 			const chips = [];
 			if (c.phone) chips.push(`<span class="chip"><b>phone</b> ${escapeHtml(c.phone)}</span>`);
@@ -690,6 +712,7 @@
 			if (c.frappe_status) chips.push(`<span class="chip"><b>status</b> ${escapeHtml(c.frappe_status)}</span>`);
 
 			if (c.requested_directions) chips.push(`<span class="chip"><b>wants</b> ${escapeHtml(c.requested_directions)}</span>`);
+			if (c.work_start_time || c.work_end_time) chips.push(`<span class="chip"><b>works</b> ${escapeHtml(to12h(c.work_start_time))}–${escapeHtml(to12h(c.work_end_time))}</span>`);
 			if (c.pickup_location) chips.push(`<span class="chip"><b>from</b> ${escapeHtml(c.pickup_location)}</span>`);
 
 			// One badge and one button per leg. A candidate who rides both ways has two
@@ -1095,6 +1118,8 @@
 				pickup_place: pickup ? pickupSearch.getPicked() : null,
 				phone: document.getElementById("phone").value.trim() || null,
 				priority: document.getElementById("priority").checked,
+				work_start_time: document.getElementById("work_start_time").value.trim() || null,
+				work_end_time: document.getElementById("work_end_time").value.trim() || null,
 			};
 
 			try {

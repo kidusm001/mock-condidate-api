@@ -75,6 +75,9 @@ export type Candidate = {
 	/** Frappe's Candidate.name, learned from the receive_candidate webhook response. */
 	frappe_candidate: string | null;
 	priority: boolean;
+	/** Working hours, local time, as sent ("5:30 PM" or "17:30"). Pick-up rides the shift starting then, drop-off the one ending then. */
+	work_start_time?: string | null;
+	work_end_time?: string | null;
 };
 
 export type ReadyForReservationPayload = {
@@ -100,6 +103,8 @@ export type ReceiveCandidateRequest = {
 	pickup_place?: ResolvedPlace | null;
 	requested_directions?: string | null;
 	priority?: boolean | null;
+	work_start_time?: string | null;
+	work_end_time?: string | null;
 };
 
 export type ErrorResponse = {

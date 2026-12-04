@@ -24,6 +24,8 @@ type FrappePayload = {
 	priority: string;
 	recruiter_email: string;
 	recruiter_name: string;
+	work_start_time: string;
+	work_end_time: string;
 };
 
 /**
@@ -57,6 +59,8 @@ function toFrappePayload(c: Candidate, recruiter: settings.RecruiterSettings | n
 		priority: c.priority ? "true" : "false",
 		recruiter_email: recruiter?.email ?? "",
 		recruiter_name: recruiter?.name ?? "",
+		work_start_time: c.work_start_time ?? "",
+		work_end_time: c.work_end_time ?? "",
 	};
 }
 

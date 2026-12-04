@@ -25,7 +25,12 @@ const ALLOWED_FIELDS = new Set([
 	"phone",
 	"id",
 	"priority",
+	"work_start_time",
+	"work_end_time",
 ]);
+
+/** "17:30" or "5:30 PM". Frappe stores 24-hour either way. */
+const WORK_TIME = /^(([01]?\d|2[0-3]):[0-5]\d|(0?[1-9]|1[0-2]):[0-5]\d\s*[ap]m)$/i;
 
 const PORT = Number(process.env.PORT ?? 8001);
 
@@ -215,6 +220,24 @@ function validateReceiveCandidate(
 		};
 	}
 
+	const workHours: Record<"work_start_time" | "work_end_time", string | null> = {
+		work_start_time: null,
+		work_end_time: null,
+	};
+	for (const field of ["work_start_time", "work_end_time"] as const) {
+		const value = body[field];
+		if (value === undefined || value === null || value === "") continue;
+		if (typeof value !== "string" || !WORK_TIME.test(value.trim())) {
+			return {
+				ok: false,
+				status: 400,
+				code: "ValidationError",
+				message: `${field} must be a time like 5:30 PM or 17:30`,
+			};
+		}
+		workHours[field] = value.trim();
+	}
+
 	// Absent means "Drop-off": that was the only intake shape this mock ever sent, and
 	// Frappe defaults the same way, so an older caller keeps working untouched.
 	const rawDirections = body.requested_directions;
@@ -286,6 +309,7 @@ function validateReceiveCandidate(
 			phone: phone === undefined || phone === null ? null : (phone as string).trim() || null,
 			id: id === undefined || id === null ? null : (id as string).trim() || null,
 			priority: priority === undefined || priority === null ? false : priority,
+			...workHours,
 		},
 	};
 }
@@ -341,6 +365,8 @@ async function handleReceiveCandidate(req: Request): Promise<Response> {
 		reservations: [],
 		frappe_candidate: null,
 		priority: data.priority ?? false,
+		work_start_time: data.work_start_time ?? null,
+		work_end_time: data.work_end_time ?? null,
 	};
 	await store.insert(candidate);
 	notifyCandidateCreated(candidate);
